@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator AI Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#10111b;color:#f5f5fa}
+header{padding:28px 7%;background:#191a29;border-bottom:1px solid #303147}
+header h1{margin:0;color:#a78bfa}
+header p{color:#aaa}
+main{max-width:1050px;margin:35px auto;padding:0 20px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 17px;font-weight:600}
+.tabs button{background:#25263a;color:#ddd}
+.tabs button.active,.primary{background:#805ad5;color:white}
+.panel{display:none;background:#1b1c2b;border:1px solid #33344a;border-radius:15px;padding:25px}
+.panel.active{display:block}
+h2{margin-top:0}
+label{display:block;margin:16px 0 7px;color:#ccc}
+input,textarea,select{width:100%;padding:13px;background:#11121c;color:white;border:1px solid #414258;border-radius:8px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.output{white-space:pre-wrap;background:#11121c;padding:16px;border-radius:9px;margin-top:18px;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.secondary{background:#33344b;color:white}
+small{color:#aaa}
+.idea{padding:13px;background:#27283c;border-radius:9px;margin:9px 0}
+footer{text-align:center;padding:35px;color:#888}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ Creator AI Toolkit</h1>
+<p>Your simple workspace for Instagram content creation.</p>
+</header>
+<main>
+<div class="tabs">
+<button class="active" onclick="showTab('caption',this)">✍️ Captions</button>
+<button onclick="showTab('ideas',this)">💡 Reel Ideas</button>
+<button onclick="showTab('hashtags',this)"># Hashtags</button>
+<button onclick="showTab('planner',this)">📅 Planner</button>
+</div>
+
+<section id="caption" class="panel active">
+<h2>Instagram Caption Generator</h2>
+<label>What is your post about?</label>
+<input id="topic" placeholder="e.g. 5 AI tools every student should know">
+<label>Choose your tone</label>
+<select id="tone">
+<option>Friendly</option><option>Professional</option>
+<option>Funny</option><option>Educational</option>
+<option>Motivational</option>
+</select>
+<label>Call to action</label>
+<select id="cta">
+<option>Save this post for later!</option>
+<option>Follow for more useful tips!</option>
+<option>Share this with a friend!</option>
+<option>What do you think? Comment below!</option>
+</select>
+<button class="primary" onclick="makeCaption()">Generate Caption</button>
+<div id="captionOutput" class="output">Your caption will appear here...</div>
+<div class="actions">
+<button class="secondary" onclick="copyText('captionOutput')">Copy caption</button>
+</div>
+</section>
+
+<section id="ideas" class="panel">
+<h2>Reel Ideas Generator</h2>
+<label>Choose your niche</label>
+<select id="niche">
+<option>AI and Technology</option>
+<option>Education</option>
+<option>Lifestyle</option>
+<option>Fashion and Beauty</option>
+<option>Fitness</option>
+<option>Business</option>
+</select>
+<button class="primary" onclick="makeIdeas()">Generate Ideas</button>
+<div id="ideasOutput"></div>
+</section>
+
+<section id="hashtags" class="panel">
+<h2>Hashtag Assistant</h2>
+<label>Enter your content topic</label>
+<input id="hashTopic" placeholder="e.g. artificial intelligence">
+<label>Choose a category</label>
+<select id="hashCategory">
+<option>AI and Technology</option>
+<option>Education</option>
+<option>Lifestyle</option>
+<option>Fashion</option>
+<option>Fitness</option>
+<option>Business</option>
+</select>
+<button class="primary" onclick="makeHashtags()">Suggest Hashtags</button>
+<div id="hashOutput" class="output">Your hashtag suggestions will appear here...</div>
+<div class="actions">
+<button class="secondary" onclick="copyText('hashOutput')">Copy hashtags</button>
+</div>
+<small>Suggestions are starting points. Check relevance and current platform trends before posting.</small>
+</section>
+
+<section id="planner" class="panel">
+<h2>Weekly Content Planner</h2>
+<label>Content idea</label>
+<input id="planIdea" placeholder="e.g. Monday: 3 useful AI websites">
+<label>Posting date</label>
+<input id="planDate" type="date">
+<label>Content format</label>
+<select id="planFormat">
+<option>Instagram Reel</option><option>Carousel</option>
+<option>Story</option><option>Single Image</option>
+</select>
+<button class="primary" onclick="addPlan()">Add to Planner</button>
+<h3>Your planned content</h3>
+<div id="planList"></div>
+</section>
+</main>
+<footer>Creator AI Toolkit · Open-source project · Built for creators</footer>
+
+<script>
+function showTab(id,button){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ button.classList.add('active');
+}
+
+function makeCaption(){
+ const topic=document.getElementById('topic').value.trim();
+ const tone=document.getElementById('tone').value;
+ const cta=document.getElementById('cta').value;
+ if(!topic){alert('Please enter your post topic.');return;}
+ const hooks={
+ Friendly:'Hey creators! 👋 Here is something worth sharing:',
+ Professional:'Here is an important insight:',
+ Funny:'Stop scrolling! Your next favourite tip is here 😂',
+ Educational:'Want to learn something useful today? 📚',
+ Motivational:'Small steps create big results. ✨'
+ };
+ document.getElementById('captionOutput').textContent=
+ hooks[tone]+'\n\n'+topic+'\n\n'+
+ 'Here is your reminder to keep learning, experimenting and creating. Save these ideas and put them into action!\n\n'+
+ cta+'\n\n#ContentCreator #InstagramTips #CreatorCommunity';
+}
+
+const ideaBank={
+ 'AI and Technology':['5 AI tools you should know','AI myths vs facts','A day using AI to save time','Free websites that feel magical','Beginner guide to prompt writing','AI tools compared in 30 seconds'],
+ 'Education':['3 study mistakes to avoid','Study with me routine','5 useful websites for students','One concept explained simply','Exam preparation checklist'],
+ 'Lifestyle':['A realistic day in my life','5 habits that changed my routine','Things I wish I knew earlier','My weekly reset routine'],
+ 'Fashion and Beauty':['Style one outfit three ways','Everyday beauty essentials','Common styling mistakes','Budget-friendly outfit ideas'],
+ 'Fitness':['Beginner workout routine','Fitness myths explained','Healthy habits to build','My weekly fitness checklist'],
+ 'Business':['How to start a side project','Common beginner mistakes','Free productivity tools','Lessons from building a brand']
+};
+
+function makeIdeas(){
+ const niche=document.getElementById('niche').value;
+ const ideas=ideaBank[niche]||[];
+ document.getElementById('ideasOutput').innerHTML=ideas
+ .map((idea,i)=>'<div class="idea"><b>Idea '+(i+1)+'</b><br>'+idea+'</div>').join('');
+}
+
+const hashBank={
+ 'AI and Technology':'#AITools #ArtificialIntelligence #TechTips #AITips #Technology',
+ 'Education':'#Learning #StudyTips #StudentLife #Education #StudyMotivation',
+ 'Lifestyle':'#Lifestyle #DailyRoutine #SelfImprovement #LifeTips',
+ 'Fashion':'#FashionTips #StyleInspiration #OutfitIdeas #Fashion',
+ 'Fitness':'#FitnessTips #WorkoutMotivation #HealthyHabits #FitnessJourney',
+ 'Business':'#Entrepreneurship #BusinessTips #SmallBusiness #Productivity'
+};
+
+function makeHashtags(){
+ const topic=document.getElementById('hashTopic').value.trim();
+ if(!topic){alert('Please enter your topic.');return;}
+ const category=document.getElementById('hashCategory').value;
+ document.getElementById('hashOutput').textContent=
+ hashBank[category]+' #'+topic.replace(/[^a-zA-Z0-9]/g,'');
+}
+
+function copyText(id){
+ const value=document.getElementById(id).textContent;
+ navigator.clipboard.writeText(value)
+ .then(()=>alert('Copied successfully!'))
+ .catch(()=>alert('Copy was unavailable. Please select and copy the text.'));
+}
+
+let plans=JSON.parse(localStorage.getItem('creatorPlans')||'[]');
+
+function renderPlans(){
+ const list=document.getElementById('planList');
+ if(!plans.length){list.textContent='No content planned yet.';return;}
+ list.innerHTML=plans.map((p,i)=>
+ '<div class="idea"><b>'+escapeHTML(p.date)+'</b> · '+escapeHTML(p.format)+
+ '<p>'+escapeHTML(p.idea)+'</p>'+
+ '<button class="secondary" onclick="removePlan('+i+')">Remove</button></div>'
+ ).join('');
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function addPlan(){
+ const idea=document.getElementById('planIdea').value.trim();
+ const date=document.getElementById('planDate').value;
+ const format=document.getElementById('planFormat').value;
+ if(!idea||!date){alert('Please enter an idea and date.');return;}
+ plans.push({idea,date,format});
+ localStorage.setItem('creatorPlans',JSON.stringify(plans));
+ document.getElementById('planIdea').value='';
+ renderPlans();
+}
+
+function removePlan(i){
+ plans.splice(i,1);
+ localStorage.setItem('creatorPlans',JSON.stringify(plans));
+ renderPlans();
+}
+renderPlans();
+</script>
+</body>
+</html>
